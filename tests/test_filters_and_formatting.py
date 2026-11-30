@@ -205,7 +205,16 @@ class TestBuildNumberFormat:
         """983,041,954 / 1e7 = 98.30Cr, matching the chart."""
         result = build_number_format(NUMBER_ROWS, INDIAN_UNITS)
 
-        assert result == {"divisor": 10000000.0, "suffix": "Cr", "decimals": 2}
+        assert result == {
+            "divisor": 10000000.0,
+            "suffix": "Cr",
+            "decimals": 2,
+            "scales": [
+                {"divisor": 10000000.0, "suffix": "Cr"},
+                {"divisor": 100000.0, "suffix": "L"},
+                {"divisor": 1000.0, "suffix": "K"},
+            ],
+        }
 
     def test_config_thresholds_are_not_merged_with_defaults(self) -> None:
         """Merging would let million (1e6) outrank the configured crore (1e7)."""
@@ -224,6 +233,11 @@ class TestBuildNumberFormat:
             "divisor": 1e6,
             "suffix": "M",
             "decimals": 2,
+            "scales": [
+                {"divisor": 1e9, "suffix": "B"},
+                {"divisor": 1e6, "suffix": "M"},
+                {"divisor": 1e3, "suffix": "K"},
+            ],
         }
 
     def test_scale_is_chosen_from_the_largest_value_in_the_result(self) -> None:
@@ -241,6 +255,11 @@ class TestBuildNumberFormat:
             "divisor": 10000000.0,
             "suffix": "Cr",
             "decimals": 2,
+            "scales": [
+                {"divisor": 10000000.0, "suffix": "Cr"},
+                {"divisor": 100000.0, "suffix": "L"},
+                {"divisor": 1000.0, "suffix": "K"},
+            ],
         }
 
     def test_value_one_below_a_threshold_uses_the_lower_scale(self) -> None:

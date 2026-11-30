@@ -8,8 +8,8 @@ directly unit-testable — see tests/test_filters_and_formatting.py.
 Covers three concerns the UI depends on:
   * applied_filters  — describe the executed WHERE clause so an answer states
                        which slice of data it covers
-  * number_format    — one display scale per response, from the connection's
-                       display_config, so tables/charts/prose agree
+  * number_format    — available display scales from the connection's
+                       display_config, so each value can use a sensible scale
   * persisted content — the payload the frontend re-renders from on reload
 """
 
@@ -269,8 +269,8 @@ def build_number_format(
     while the chart of the same figures showed "98.30Cr" — the config existed
     and only the chart honoured it.
 
-    One scale is chosen for the whole result, from the largest magnitude
-    present, so a column of figures stays comparable at a glance.
+    The largest scale describes the result overall. Every available scale is
+    also returned so the frontend can choose a sensible suffix for each cell.
     """
     rows = data.get("rows") if isinstance(data, dict) else data
     if not isinstance(rows, list) or not rows:
@@ -313,6 +313,13 @@ def build_number_format(
         key=lambda item: item[1],
         reverse=True,
     )
+    scale_options = [
+        {
+            "divisor": threshold,
+            "suffix": suffixes.get(name, default_suffixes.get(name, "")),
+        }
+        for name, threshold in scales
+    ]
 
     largest = max(magnitudes)
     for name, threshold in scales:
@@ -321,6 +328,7 @@ def build_number_format(
                 "divisor": threshold,
                 "suffix": suffixes.get(name, default_suffixes.get(name, "")),
                 "decimals": decimals,
+                "scales": scale_options,
             }
     return None
 
